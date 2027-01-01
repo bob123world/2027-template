@@ -1,0 +1,14 @@
+# Weekly update proposals. New releases wait a week first, so problems with them can surface.
+version: 2
+updates:
+{% for ecosystem in ['github-actions', 'pre-commit'] + {'python': ['uv'], 'typescript': ['npm'], 'compose': ['docker-compose']}.get(project_type, []) %}
+  - package-ecosystem: {{ ecosystem }}
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      {{ ecosystem }}:
+        patterns: ["*"]
+{% endfor %}

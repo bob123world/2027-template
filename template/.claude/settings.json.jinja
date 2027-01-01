@@ -1,0 +1,12 @@
+{% set own = ['uvx pre-commit run --all-files'] if noncode else ['just check', 'just test'] %}
+{% set commands = ['git status *', 'git diff *', 'git log *'] + own %}
+{
+  "permissions": {
+    "allow": [
+{% for command in commands %}
+      "Bash({{ command }})",
+      "PowerShell({{ command }})"{{ '' if loop.last else ',' }}
+{% endfor %}
+    ]
+  }
+}

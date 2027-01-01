@@ -62,6 +62,7 @@ def test_light_to_full(template_repo, tmp_path):
     update(project, checks="full")
 
     assert (project / ".github/dependabot.yml").is_file()
+    assert (project / "CHANGELOG.md").is_file()
     assert "pyright" in (project / "pyproject.toml").read_text("utf-8")
     assert "checks: full" in (project / ".copier-answers.yml").read_text("utf-8")
     assert_no_conflicts(project)

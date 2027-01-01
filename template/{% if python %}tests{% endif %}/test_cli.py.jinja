@@ -1,0 +1,15 @@
+from typer.testing import CliRunner
+
+from {{ package_name }}.cli import app, greeting
+
+runner = CliRunner()
+
+
+def test_greeting_uses_the_name():
+    assert greeting("Ada") == "Hello, Ada!"
+
+
+def test_greet_prints_the_greeting():
+    result = runner.invoke(app, ["greet", "Ada"])
+    assert result.exit_code == 0
+    assert result.output == "Hello, Ada!\n"

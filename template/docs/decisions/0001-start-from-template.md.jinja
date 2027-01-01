@@ -1,0 +1,28 @@
+# 0001. Start from a shared template
+
+**Status:** accepted
+
+## Situation
+
+A new project needs the same basics every time: documents, checks, a licence and rules for AI agents.
+
+## Decision
+
+Start from a Copier template. The answers given at the start:
+
+| Question | Answer |
+|---|---|
+| Type | {{ {'python': 'Python', 'typescript': 'TypeScript', 'compose': 'Docker Compose', 'scripts': 'PowerShell and Bash scripts', 'noncode': 'Non-code'}[project_type] }} |
+| Checks | {{ checks }} |
+| Licence | {{ {'mit': 'MIT', 'apache-2.0': 'Apache 2.0', 'gpl-3.0': 'GPL 3.0', 'private': 'Private, all rights reserved'}[license] }} |
+
+`.copier-answers.yml` holds the current answers.
+
+## Alternatives
+
+Setting up each project by hand. That takes longer, and projects slowly grow apart.
+
+## Consequences
+
+Improvements to the template can be taken over with `copier update`. Files that come from the template may
+then need a merge.

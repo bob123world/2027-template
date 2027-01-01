@@ -1,0 +1,73 @@
+# {{ project_name }}
+{% if description %}
+
+{{ description }}
+{% endif %}
+
+## Start
+
+You need [Git](https://git-scm.com/){{ '' if noncode else ',' }}{{ ' and' if noncode else '' }} [uv](https://docs.astral.sh/uv/){{ '' if noncode else ' and [just](https://just.systems/)' }}{{ ', plus [Node](https://nodejs.org/) 24 or newer and [pnpm](https://pnpm.io/)' if typescript else ', plus [Docker](https://docs.docker.com/get-started/get-docker/)' if compose else '' }}.
+{% if not noncode %}
+Install just with `uv tool install rust-just`.
+{% endif %}
+
+{% if noncode %}
+```shell
+uvx pre-commit install
+uvx pre-commit run --all-files
+```
+
+The first command makes Git check your files at every commit. The second checks them all now.
+{% else %}
+```shell
+just setup
+just check
+{% if python %}
+uv run {{ project_slug }} --help
+{% elif typescript %}
+pnpm start --help
+{% elif compose %}
+just up
+{% endif %}
+```
+
+Run `just` to see all commands.
+{% endif %}
+{% if compose %}
+The example service answers on <http://127.0.0.1:8080>. To change settings, copy `.env.example` to `.env`.
+{% elif scripts %}
+
+Try an example without changing anything:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/Backup-Folder.ps1 -Source docs -Destination backups -WhatIf
+```
+
+```bash
+bash scripts/backup-folder.sh --dry-run docs backups
+```
+{% endif %}
+
+## Documents
+
+| Document | Answers |
+|---|---|
+| [Plan](docs/plan.md) | What is the goal, and what is next? |
+| [Architecture](docs/architecture.md) | What are the parts, and how do they connect? |
+| [Decisions](docs/decisions/README.md) | Why is it built this way? |
+| [Assumptions](docs/assumptions.md) | What do we believe but not know for sure? |
+{% if compose %}
+| [Operations](docs/operations.md) | How do I update, back up and restore it? |
+{% endif %}
+| [Agent instructions](AGENTS.md) | Which rules apply when changing it? |
+
+## Take over template changes
+
+```shell
+uvx copier update
+```
+
+Commit your work first. The update keeps your own documents and {{ 'notes' if noncode else 'code' }}, and merges the rest.
+{% if not full %}
+To switch to full checks: `uvx copier update --defaults --data checks=full`.
+{% endif %}

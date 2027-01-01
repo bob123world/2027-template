@@ -1,0 +1,22 @@
+---
+name: finish-change
+description: Run the checks and bring the documents up to date before a change is called done. Use when finishing a feature, fix or edit, and before a commit or pull request.
+---
+
+# Finish a change
+
+{% if noncode %}
+1. Run `uvx pre-commit run --all-files`. Some hooks repair files, so run it again if files changed.
+{% else %}
+1. Run `just fix`, then `just check`. Solve what fails. Never switch off or loosen a check to pass it.
+{% endif %}
+2. Look at the full diff. Remove leftovers and anything that does not belong to this change.
+3. Update only the documents this change affects:
+   - `docs/plan.md`: a step was finished, added or dropped.
+   - `docs/assumptions.md`: an assumption was added, proven or disproven.
+   - `docs/architecture.md`: parts or connections changed. Use the `update-architecture` skill.
+   - `docs/decisions/`: an important choice was made. Use the `decision-record` skill.
+{% if full %}
+   - `CHANGELOG.md`: a user of the project would notice the change.
+{% endif %}
+4. Report what changed, what you checked and what you could not check.

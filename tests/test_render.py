@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from conftest import LEVELS, TYPES, files_in, generate
+from conftest import ROOT, TYPES, files_in, generate
 
 SKILLS = ["decision-record", "finish-change", "update-architecture"]
 
@@ -75,10 +75,6 @@ BY_TYPE = {
 }
 FULL_BY_TYPE = {"compose": {"tools/scan_images.py"}}
 
-combinations = pytest.mark.parametrize(
-    ("project_type", "checks"), [(project_type, level) for project_type in TYPES for level in LEVELS]
-)
-
 
 def read(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
@@ -95,69 +91,74 @@ def parse_config_files(project: Path) -> None:
             tomllib.loads(read(path))
 
 
-@combinations
-def test_expected_files(template_repo, tmp_path, project_type, checks):
-    project = generate(template_repo, tmp_path / "out", project_type=project_type, checks=checks)
-    expected = BASE | BY_TYPE[project_type]
-    if checks == "full":
-        expected = expected | FULL | FULL_BY_TYPE.get(project_type, set())
-    assert files_in(project) == expected
+def test_paths_stay_short():
+    """Windows allows 260 characters, and Copier works in a deep temporary folder."""
+    longest = max((path.relative_to(ROOT).as_posix() for path in (ROOT / "template").rglob("*")), key=len)
+    assert len(longest) <= 110, longest
 
 
-@combinations
-def test_contents_are_clean(template_repo, tmp_path, project_type, checks):
-    project = generate(template_repo, tmp_path / "out", project_type=project_type, checks=checks)
-    parse_config_files(project)
-    for name in files_in(project):
-        text = read(project / name)
+def test_expected_files(project):
+    expected = BASE | BY_TYPE[project.project_type]
+    if project.checks == "full":
+        expected = expected | FULL | FULL_BY_TYPE.get(project.project_type, set())
+    assert files_in(project.path) == expected
+
+
+def test_contents_are_clean(project):
+    parse_config_files(project.path)
+    for name in files_in(project.path):
+        text = read(project.path / name)
         assert "\r" not in text, f"{name} has Windows line endings"
         assert text.endswith("\n") and not text.endswith("\n\n"), f"{name} must end with one newline"
         assert "\n\n\n" not in text or name.endswith((".py", "LICENSE")), f"{name} has stray blank lines"
         assert not re.search(r"{%|{#|(?<!\$){{ ", text), f"{name} has template syntax left"
     for skill in SKILLS:
-        copies = [read(project / folder / "skills" / skill / "SKILL.md") for folder in (".agents", ".claude")]
+        copies = [
+            read(project.path / folder / "skills" / skill / "SKILL.md") for folder in (".agents", ".claude")
+        ]
         assert copies[0] == copies[1]
         assert copies[0].startswith(f"---\nname: {skill}\ndescription: ")
 
 
-@combinations
-def test_agents_share_one_set_of_rules(template_repo, tmp_path, project_type, checks):
-    project = generate(template_repo, tmp_path / "out", project_type=project_type, checks=checks)
-    assert read(project / "CLAUDE.md") == "@AGENTS.md\n"
-    assert json.loads(read(project / ".gemini/settings.json"))["context"]["fileName"] == ["AGENTS.md"]
-    rules = read(project / "AGENTS.md")
+def test_agents_share_one_set_of_rules(project):
+    assert read(project.path / "CLAUDE.md") == "@AGENTS.md\n"
+    assert json.loads(read(project.path / ".gemini/settings.json"))["context"]["fileName"] == ["AGENTS.md"]
+    rules = read(project.path / "AGENTS.md")
     assert len(rules.splitlines()) <= 150
-    uses_just = project_type != "noncode"
+    uses_just = project.project_type != "noncode"
     assert ("just check" in rules) == uses_just
-    assert ("just check" in read(project / ".codex/rules/project.rules").replace('", "', " ")) == uses_just
-    allowed = json.loads(read(project / ".claude/settings.json"))["permissions"]["allow"]
+    assert (
+        "just check" in read(project.path / ".codex/rules/project.rules").replace('", "', " ")
+    ) == uses_just
+    allowed = json.loads(read(project.path / ".claude/settings.json"))["permissions"]["allow"]
     assert ("Bash(just check)" in allowed) == uses_just
 
 
-@combinations
-def test_full_pins_workflow_actions(template_repo, tmp_path, project_type, checks):
-    project = generate(template_repo, tmp_path / "out", project_type=project_type, checks=checks)
-    actions = re.findall(r"uses: (\S+)", read(project / ".github/workflows/ci.yml"))
+def test_full_pins_workflow_actions(project):
+    actions = re.findall(r"uses: (\S+)", read(project.path / ".github/workflows/ci.yml"))
     assert actions
     pinned = [bool(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action)) for action in actions]
-    assert all(pinned) if checks == "full" else not any(pinned)
+    assert all(pinned) if project.checks == "full" else not any(pinned)
 
 
 @pytest.mark.parametrize("project_type", TYPES)
-def test_awkward_project_name(template_repo, tmp_path, project_type):
-    name = "Bob's \"Café\" & Co: 100%"
+def test_awkward_project_name(shared_template, tmp_path, project_type):
+    name = 'Bob\'s "Café" & Co: 100%'
     answers = {"project_name": name, "project_slug": "bobs-cafe", "description": 'Says "hi" \\ & more: #1'}
-    project = generate(template_repo, tmp_path / "out", project_type=project_type, checks="full", **answers)
+    project = generate(shared_template, tmp_path / "out", project_type=project_type, checks="full", **answers)
     parse_config_files(project)
     assert read(project / "README.md").startswith(f"# {name}\n")
     if project_type == "python":
-        assert tomllib.loads(read(project / "pyproject.toml"))["project"]["description"] == answers["description"]
+        assert (
+            tomllib.loads(read(project / "pyproject.toml"))["project"]["description"]
+            == answers["description"]
+        )
     if project_type == "typescript":
         assert json.loads(read(project / "package.json"))["description"] == answers["description"]
 
 
-def test_name_starting_with_digit(template_repo, tmp_path):
-    project = generate(template_repo, tmp_path / "out", project_name="2027 Budget")
+def test_name_starting_with_digit(shared_template, tmp_path):
+    project = generate(shared_template, tmp_path / "out", project_name="2027 Budget")
     assert tomllib.loads(read(project / "pyproject.toml"))["project"]["name"] == "2027-budget"
     assert (project / "src/app_2027_budget/cli.py").is_file()
 
@@ -171,6 +172,6 @@ def test_name_starting_with_digit(template_repo, tmp_path):
         ("private", "All rights reserved"),
     ],
 )
-def test_licence_choices(template_repo, tmp_path, licence, text):
-    project = generate(template_repo, tmp_path / "out", license=licence)
+def test_licence_choices(shared_template, tmp_path, licence, text):
+    project = generate(shared_template, tmp_path / "out", license=licence)
     assert text in read(project / "LICENSE")

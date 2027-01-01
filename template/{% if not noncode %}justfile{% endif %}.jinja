@@ -1,0 +1,132 @@
+# Run "just" to see all commands. Keep each line one plain command that works in PowerShell and in sh.
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+{% if scripts %}
+
+powershell := if os() == "windows" { "powershell -NoProfile -ExecutionPolicy Bypass" } else { "pwsh -NoProfile" }
+{% endif %}
+
+# Show all commands
+default:
+    @just --list
+
+# Install what the project needs, once per computer
+setup:
+{% if python %}
+    uv sync
+{% elif typescript %}
+    pnpm install
+{% elif compose %}
+    docker compose pull
+{% elif scripts %}
+    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Setup
+{% endif %}
+    uvx pre-commit install
+
+# Format, and repair what can be repaired automatically
+fix:
+{% if python %}
+    uv run ruff check --fix .
+    uv run ruff format .
+{% elif typescript %}
+    pnpm exec biome check --write .
+{% elif scripts %}
+    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Fix
+{% endif %}
+    uv run --no-project .agents/sync_skills.py
+
+{% if python %}
+# Run the tests
+test:
+    uv run pytest
+
+# Everything that must pass before a change is done
+check: lint {{ 'types audit ' if full else '' }}test secrets
+{% elif typescript %}
+# Run the tests
+test:
+    pnpm exec vitest run
+
+# Everything that must pass before a change is done
+check: lint types {{ 'audit ' if full else '' }}test secrets
+{% elif compose %}
+# Start the services as a separate copy on a free port, wait until they are healthy, then remove the copy
+test $WEB_PORT="0":
+    docker compose --project-name {{ project_slug }}-test up --detach --wait --wait-timeout 90
+    docker compose --project-name {{ project_slug }}-test down --volumes
+
+# Everything that must pass before a change is done
+check: lint config {{ 'scan ' if full else '' }}secrets
+
+# Start the services and wait until they are healthy
+up:
+    docker compose up --detach --wait
+
+# Stop the services, and keep their data
+down:
+    docker compose down
+
+# Show what the services report
+logs:
+    docker compose logs --tail 100
+
+[private]
+config:
+    docker compose config --quiet
+{% elif scripts %}
+# Run the tests. The Bash tests only run on Linux and macOS.
+[windows]
+test: test-powershell
+
+# Run the tests
+[unix]
+test: test-powershell test-bash
+
+# Everything that must pass before a change is done
+check: lint analyze test secrets
+
+[private]
+test-powershell:
+    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Test
+
+[private]
+test-bash:
+    npx --yes bats@1.14.0 tests
+
+[private]
+analyze:
+    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Lint
+{% endif %}
+
+[private]
+lint:
+    uvx pre-commit run --all-files
+
+[private]
+secrets:
+    uvx pre-commit run --all-files --hook-stage manual gitleaks-history
+{% if python and full %}
+
+[private]
+types:
+    uv run pyright
+
+[private]
+audit:
+    uv run pip-audit --skip-editable
+{% elif typescript %}
+
+[private]
+types:
+    pnpm exec tsc
+{% if full %}
+
+[private]
+audit:
+    pnpm audit --audit-level high
+{% endif %}
+{% elif compose and full %}
+
+[private]
+scan:
+    uv run --no-project tools/scan_images.py
+{% endif %}

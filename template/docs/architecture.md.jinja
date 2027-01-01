@@ -1,0 +1,140 @@
+# Architecture
+
+What exists now. Plans belong in [plan.md](plan.md).
+
+## Overview
+
+{% if python %}
+```mermaid
+flowchart LR
+    user["You"] -->|"types a command"| cli["cli.py<br/>commands"]
+    cli -->|"calls"| logic["Functions<br/>logic"]
+    logic -->|"result"| cli
+```
+
+| Part | Purpose | Location |
+|---|---|---|
+| Commands | Read the input and show the result | `src/{{ package_name }}/cli.py` |
+| Logic | Do the work, without reading input or printing | `src/{{ package_name }}/` |
+
+## Example: greeting someone
+
+```mermaid
+sequenceDiagram
+    actor user as You
+    participant cli as cli.py
+    participant logic as greeting()
+    user->>cli: {{ project_slug }} greet Ada
+    cli->>logic: name
+    logic-->>cli: text
+    cli-->>user: Hello, Ada!
+```
+{% elif typescript %}
+```mermaid
+flowchart LR
+    user["You"] -->|"types a command"| cli["cli.ts<br/>command"]
+    cli -->|"calls"| logic["greet.ts<br/>logic"]
+    logic -->|"result"| cli
+```
+
+| Part | Purpose | Location |
+|---|---|---|
+| Command | Read the input and show the result | `src/cli.ts` |
+| Logic | Do the work, without reading input or printing | `src/greet.ts` |
+
+## Example: greeting someone
+
+```mermaid
+sequenceDiagram
+    actor user as You
+    participant cli as cli.ts
+    participant logic as greet()
+    user->>cli: pnpm start Ada
+    cli->>logic: name
+    logic-->>cli: text
+    cli-->>user: Hello, Ada!
+```
+{% elif compose %}
+```mermaid
+flowchart LR
+    browser["Browser on this computer"] -->|"port 8080"| web["web<br/>Caddy"]
+    config["config/Caddyfile"] -->|"read only"| web
+    web --> data[("web-data<br/>volume")]
+```
+
+| Part | Purpose | Location |
+|---|---|---|
+| web | Example service that answers requests | `compose.yaml` |
+| Caddyfile | What the service answers | `config/Caddyfile` |
+| web-data | Data that must survive an update | named volume |
+
+## Example: starting up
+
+```mermaid
+sequenceDiagram
+    actor user as You
+    participant compose as Docker Compose
+    participant web
+    user->>compose: just up
+    compose->>web: start
+    loop every 30 seconds
+        compose->>web: health check
+        web-->>compose: ok
+    end
+    compose-->>user: ready
+```
+{% elif scripts %}
+```mermaid
+flowchart LR
+    user["You or a schedule"] --> ps["Backup-Folder.ps1<br/>Windows"]
+    user --> sh["backup-folder.sh<br/>Linux"]
+    source[("Source folder")] --> ps
+    source --> sh
+    ps --> target[("Destination folder")]
+    sh --> target
+```
+
+| Part | Purpose | Location |
+|---|---|---|
+| Backup-Folder.ps1 | Save a folder as a dated zip file | `scripts/` |
+| backup-folder.sh | Save a folder as a dated tar.gz file | `scripts/` |
+
+## Example: backing up a folder
+
+```mermaid
+flowchart TD
+    start["Run the script"] --> exists{"Does the source exist?"}
+    exists -->|"no"| stop["Stop with an error"]
+    exists -->|"yes"| dry{"Dry run?"}
+    dry -->|"yes"| show["Show what would happen"]
+    dry -->|"no"| save["Create the archive"]
+```
+{% else %}
+```mermaid
+flowchart LR
+    sources["Sources<br/>bills, exports, websites"] --> data[("data/")]
+    data --> notes["notes/<br/>what it means"]
+    notes --> decisions["docs/decisions/<br/>what we choose"]
+    decisions --> plan["docs/plan.md<br/>what we do"]
+```
+
+| Part | Purpose | Location |
+|---|---|---|
+| Data | Facts, unchanged and with their source | `data/` |
+| Notes | What the facts mean | `notes/` |
+| Decisions | What was chosen, and why | `docs/decisions/` |
+| Plan | What happens next | `docs/plan.md` |
+
+## Example: from a bill to a choice
+
+```mermaid
+sequenceDiagram
+    actor owner as You
+    participant data as data/private/
+    participant notes as notes/
+    participant decisions as docs/decisions/
+    owner->>data: save the bill
+    owner->>notes: write down what stands out
+    owner->>decisions: record the choice and the reason
+```
+{% endif %}

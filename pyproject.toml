@@ -18,7 +18,7 @@ package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["--strict-markers", "--strict-config"]
+addopts = ["--strict-markers", "--strict-config", "--dist=loadgroup"]
 markers = ["project: installs tools and runs the checks of a generated project (slow)"]
 
 [tool.ruff]

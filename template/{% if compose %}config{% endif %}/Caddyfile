@@ -1,0 +1,9 @@
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	respond /health "ok"
+	respond "It works. Replace this example in compose.yaml."
+}

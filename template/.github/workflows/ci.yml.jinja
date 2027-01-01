@@ -1,0 +1,55 @@
+{% from 'includes/actions.jinja' import action %}
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: {{ '${{ github.workflow }}-${{ github.ref }}' }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+{% if scripts %}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: {{ '${{ matrix.os }}' }}
+{% else %}
+    runs-on: ubuntu-latest
+{% endif %}
+    timeout-minutes: 20
+{% if python %}
+    env:
+      UV_LOCKED: "1" # fail when uv.lock is missing or outdated
+{% endif %}
+    steps:
+      - uses: {{ action('actions/checkout', checks) }}
+        with:
+          fetch-depth: 0 # the secret scan reads the whole history
+          persist-credentials: false
+      - uses: {{ action('astral-sh/setup-uv', checks) }}
+{% if typescript %}
+      - uses: {{ action('pnpm/action-setup', checks) }}
+      - uses: {{ action('actions/setup-node', checks) }}
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+{% endif %}
+{% if noncode %}
+      - run: uvx pre-commit run --all-files
+      - run: uvx pre-commit run --all-files --hook-stage manual gitleaks-history
+{% else %}
+      - run: uv tool install rust-just==1.60.0
+      - run: just setup
+      - run: just check
+{% if compose %}
+      - run: just test
+{% endif %}
+{% endif %}

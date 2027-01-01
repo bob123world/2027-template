@@ -2,6 +2,7 @@
 
 import shutil
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 import copier
@@ -30,10 +31,8 @@ def release(template: Path, version: str) -> None:
     git(template, "tag", version)
 
 
-@pytest.fixture
-def template_repo(tmp_path: Path) -> Path:
+def copy_template(repo: Path) -> Path:
     """Copy the working tree, so tests see uncommitted changes and can release new versions."""
-    repo = tmp_path / "template-repo"
     repo.mkdir()
     for part in TEMPLATE_PARTS:
         source = ROOT / part
@@ -41,9 +40,50 @@ def template_repo(tmp_path: Path) -> Path:
             shutil.copytree(source, repo / part)
         else:
             shutil.copy(source, repo / part)
+    return repo
+
+
+@pytest.fixture
+def template_repo(tmp_path: Path) -> Path:
+    """A released copy under version control, which a test may change. Needed for updates."""
+    repo = copy_template(tmp_path / "template-repo")
     git(repo, "init", "--initial-branch=main")
     release(repo, "2027.1.0")
     return repo
+
+
+@pytest.fixture(scope="session")
+def shared_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A plain folder for tests that only read it. Without Git, Copier is much faster."""
+    return copy_template(tmp_path_factory.mktemp("shared") / "template-repo")
+
+
+@dataclass(frozen=True)
+class Project:
+    path: Path
+    project_type: str
+    checks: str
+
+
+@pytest.fixture(
+    scope="session",
+    params=[
+        pytest.param(
+            (project_type, level),
+            id=f"{project_type}-{level}",
+            marks=pytest.mark.xdist_group(f"{project_type}-{level}"),
+        )
+        for project_type in TYPES
+        for level in LEVELS
+    ],
+)
+def project(request, shared_template: Path, tmp_path_factory: pytest.TempPathFactory) -> Project:
+    """A generated project for each combination. The folder name has a space on purpose."""
+    project_type, level = request.param
+    dest = tmp_path_factory.mktemp("out") / "my project"
+    return Project(
+        generate(shared_template, dest, project_type=project_type, checks=level), project_type, level
+    )
 
 
 def generate(template: Path, dest: Path, **answers: str) -> Path:
