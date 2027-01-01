@@ -1,0 +1,53 @@
+# Assumptions
+
+What was assumed while designing this template. When one turns out to be wrong, change its status and update
+the design or add a decision record.
+
+**Status:** *confirmed* by the owner, *checked* against official documentation, or *open*.
+
+## Decided by the owner
+
+| # | Decision | Status |
+|---|---|---|
+| D1 | Projects are a broad mix: a common base with types for code, infrastructure and non-code | confirmed |
+| D2 | Infrastructure means Docker Compose services and PowerShell/Bash scripts | confirmed |
+| D3 | Each project chooses light or full checks | confirmed |
+| D4 | Agents get shared rules, a few shared skills and a short list of approved commands | confirmed |
+| D5 | Every project starts with architecture, decisions, assumptions and plan documents | confirmed |
+| D6 | One template folder with conditions, instead of a folder or repository per type | confirmed |
+
+## About the projects
+
+| # | Assumption | Why | If wrong | Status |
+|---|---|---|---|---|
+| A1 | Code projects are mostly Python, sometimes TypeScript | These are the languages in the owner's existing repositories | Add a type | open |
+| A2 | One person maintains each project, with AI agents helping | No sign of team workflows | Add review rules, CODEOWNERS and issue templates | open |
+| A3 | Projects are hosted on GitHub and use GitHub Actions | The template is on GitHub | Add a CI choice | open |
+| A4 | Work happens on Windows, while CI and servers run Linux | The development machine runs Windows 11 | Simplify the commands and tests | open |
+| A5 | Documentation and code are in English | The template is public | Add a language question | open |
+| A6 | Non-code projects may hold personal data | Such projects often contain exports and bills | `data/private/` can be removed | open |
+
+## About the design
+
+| # | Assumption | Why | If wrong | Status |
+|---|---|---|---|---|
+| A7 | The template can change from GPL-3.0 to MIT | The owner is the only contributor so far | Keep GPL-3.0 and state what it means for generated projects | open |
+| A8 | Generated projects default to MIT and light checks | Smallest starting point | Change the defaults in `copier.yml` | open |
+| A9 | `just` replaces `make` | `make` is not installed on the development machine; `just` works on Windows and Linux | Swap the command runner; command names stay the same | open |
+| A10 | Python 3.14 rather than 3.15 | 3.15 came out in October 2026, and some packages may lag behind | Raise the version | open |
+| A11 | pyright rather than ty | The owner already uses pyright; ty is a newer alternative | Swap the type checker | open |
+| A12 | Mermaid inside Markdown is enough, without rendered image files | GitHub displays Mermaid directly | Add a rendering step | open |
+| A13 | Installing uv first is acceptable for every type | uv provides Copier, `just` and pre-commit with one tool | Document other install methods | open |
+
+## About the tools
+
+Checked on 2026-12-30. These change quickly, so check them again before each template release.
+
+| # | Assumption | If wrong | Status |
+|---|---|---|---|
+| A14 | Gemini CLI only works with enterprise licences and paid API keys since 18 June 2026; other users moved to Antigravity CLI | Drop or simplify one of the two | [checked](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) |
+| A15 | Claude Code reads `AGENTS.md` through an import in `CLAUDE.md`, also in older versions | Rely on its built-in support, available since 2.1.277 | [checked](https://code.claude.com/docs/en/memory) |
+| A16 | Codex, Gemini CLI and Antigravity read skills from `.agents/skills/`; Claude Code reads `.claude/skills/` | Remove one of the two copies | checked: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Antigravity](https://antigravity.google/docs/skills/), [Claude Code](https://code.claude.com/docs/en/skills) |
+| A17 | A repository cannot pre-approve commands for Gemini CLI or Antigravity | Add the files once they are supported | Gemini CLI [checked](https://geminicli.com/docs/reference/policy-engine/) for policy files; Antigravity open, because its documentation names no such file |
+| A18 | Codex reads approved commands from `.codex/rules/` in trusted projects; the feature is experimental | Remove the file | [checked](https://learn.chatgpt.com/codex/agent-configuration/rules) |
+| A19 | Calendar tags such as `2027.1.0` work with `copier update` | Switch to another numbering | open: follows from [Copier's use of PEP 440](https://copier.readthedocs.io/en/stable/updating/), to be tested during the build |
