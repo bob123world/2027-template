@@ -1,6 +1,6 @@
 # Copier Template Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A Copier template that creates projects of five types, each with light or full checks.
 
@@ -31,6 +31,9 @@ Jinja condition in their name. Text used more than once lives in `includes/`.
 
 ## Tasks
 
+To continue after an interruption: ticked steps are done and committed. `just test-projects` skips projects that
+already passed.
+
 ### Task 1: Questions and shared base
 
 **Files:** `copier.yml`, `includes/`, base files in `template/`, `tests/conftest.py`, `tests/test_render.py`
@@ -38,11 +41,11 @@ Jinja condition in their name. Text used more than once lives in `includes/`.
 **Produces:** fixture `template_repo: Path` (a tagged copy of the working tree) and
 `generate(template, dest, **answers) -> Path`, used by all later tests.
 
-- [ ] `test_expected_files`: the generated file list equals the expected set for each of the 10 combinations
-- [ ] `test_no_template_syntax_left`, `test_config_files_parse`, `test_skill_folders_are_identical`
-- [ ] `test_awkward_project_name` and `test_name_starting_with_digit` (Review Focus 1 and 2)
-- [ ] `test_line_endings`, `test_agent_files_point_to_shared_rules`, `test_licence_choices`
-- [ ] Run `pytest tests/test_render.py`, see it fail, add the base until the shared assertions pass, commit
+- [x] `test_expected_files`: the generated file list equals the expected set for each of the 10 combinations
+- [x] `test_no_template_syntax_left`, `test_config_files_parse`, `test_skill_folders_are_identical`
+- [x] `test_awkward_project_name` and `test_name_starting_with_digit` (Review Focus 1 and 2)
+- [x] `test_line_endings`, `test_agent_files_point_to_shared_rules`, `test_licence_choices`
+- [x] Run `pytest tests/test_render.py`, see it fail, add the base until the shared assertions pass, commit
 
 ### Task 2: Python and TypeScript
 
@@ -63,16 +66,16 @@ Jinja condition in their name. Text used more than once lives in `includes/`.
 
 **Files:** `tests/test_update.py`
 
-- [ ] `test_update_keeps_own_work_and_merges_template_changes` (Review Focus 4)
-- [ ] `test_update_does_not_restore_deleted_document` (Review Focus 5)
-- [ ] `test_light_to_full`: `copier update` with `checks=full` adds the full files without conflicts
-- [ ] Make them pass, commit
+- [x] `test_update_keeps_own_work_and_merges_template_changes` (Review Focus 4)
+- [x] `test_update_does_not_restore_deleted_document` (Review Focus 5)
+- [x] `test_light_to_full`: `copier update` with `checks=full` adds the full files without conflicts
+- [x] Make them pass, commit
 
 ### Task 5: The template repository itself
 
 **Files:** `LICENSE`, `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `AGENTS.md`, `CLAUDE.md`, `justfile`,
 `docs/architecture.md`, `docs/decisions/`, `.github/workflows/ci.yml`, `.pre-commit-config.yaml`
 
-- [ ] Replace GPL-3.0 with MIT plus the note about generated files
+- [x] Replace GPL-3.0 with MIT plus the note about generated files
 - [ ] Run the full test suite, the repository's own checks, and a search for personal details
 - [ ] Update `docs/assumptions.md` with what the build proved or changed, commit

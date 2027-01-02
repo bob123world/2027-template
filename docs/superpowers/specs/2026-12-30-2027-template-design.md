@@ -1,6 +1,6 @@
 # Design: 2027 project template
 
-**Status:** waiting for approval · **Date:** 2026-12-30 · **Assumptions:** [docs/assumptions.md](../../assumptions.md)
+**Status:** approved on 2026-12-30 · **Date:** 2026-12-30 · **Assumptions:** [docs/assumptions.md](../../assumptions.md)
 
 ## Why
 
@@ -160,7 +160,7 @@ Recipes must work in Windows PowerShell and in a Linux shell, so each line is on
 
 | Files | On update |
 |---|---|
-| README, `docs/`, notes, source code, tests, scripts, `compose.yaml` | Never touched once they exist |
+| README, `docs/`, notes, source code, tests, scripts, `compose.yaml` | Never touched, and not restored when deleted |
 | AGENTS.md, skills, CI, justfile, tool configuration | Merged; conflicts are shown for the user to resolve |
 
 Moving from light to full: `copier update --defaults --data checks=full`.

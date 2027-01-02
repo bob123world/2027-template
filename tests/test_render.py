@@ -86,7 +86,7 @@ def parse_config_files(project: Path) -> None:
         if path.suffix == ".json":
             json.loads(read(path))
         elif path.suffix in {".yml", ".yaml"}:
-            yaml.safe_load(read(path))
+            list(yaml.safe_load_all(read(path)))
         elif path.suffix == ".toml":
             tomllib.loads(read(path))
 
@@ -120,6 +120,14 @@ def test_contents_are_clean(project):
         assert copies[0].startswith(f"---\nname: {skill}\ndescription: ")
 
 
+def test_recipe_lines_are_indented(project):
+    """Jinja can strip the spaces that a justfile needs."""
+    if project.project_type == "noncode":
+        return
+    for line in read(project.path / "justfile").splitlines():
+        assert re.match(r"$|#|\[| {4}\S|set |[\w-]+.*:", line), line
+
+
 def test_agents_share_one_set_of_rules(project):
     assert read(project.path / "CLAUDE.md") == "@AGENTS.md\n"
     assert json.loads(read(project.path / ".gemini/settings.json"))["context"]["fileName"] == ["AGENTS.md"]
@@ -134,10 +142,11 @@ def test_agents_share_one_set_of_rules(project):
     assert ("Bash(just check)" in allowed) == uses_just
 
 
-def test_full_pins_workflow_actions(project):
-    actions = re.findall(r"uses: (\S+)", read(project.path / ".github/workflows/ci.yml"))
-    assert actions
-    pinned = [bool(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action)) for action in actions]
+def test_full_pins_actions_and_hooks(project):
+    actions = re.findall(r"uses: \S+@(\S+)", read(project.path / ".github/workflows/ci.yml"))
+    hooks = re.findall(r"rev: (\S+)", read(project.path / ".pre-commit-config.yaml"))
+    assert actions and hooks
+    pinned = [bool(re.fullmatch(r"[0-9a-f]{40}", version)) for version in actions + hooks]
     assert all(pinned) if project.checks == "full" else not any(pinned)
 
 

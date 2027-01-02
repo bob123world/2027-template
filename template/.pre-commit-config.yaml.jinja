@@ -1,8 +1,8 @@
+{% from 'includes/versions.jinja' import hook %}
 # Runs at every commit, and for all files in {{ 'CI' if noncode else '"just check"' }}.
 minimum_pre_commit_version: "4.0.0"
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+  - {{ hook('pre-commit/pre-commit-hooks', checks) }}
     hooks:
       - id: check-added-large-files
         args: [--maxkb=1000]
@@ -11,11 +11,12 @@ repos:
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
+{% if typescript %}
+        args: [--allow-multiple-documents] # pnpm-lock.yaml holds two
+{% endif %}
       - id: end-of-file-fixer
-      - id: trailing-whitespace
 
-  - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.1
+  - {{ hook('gitleaks/gitleaks', checks) }}
     hooks:
       - id: gitleaks
       - id: gitleaks
@@ -24,35 +25,30 @@ repos:
         entry: gitleaks git --redact --verbose
         stages: [manual]
 
-  - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.25.0
+  - {{ hook('DavidAnson/markdownlint-cli2', checks) }}
     hooks:
       - id: markdownlint-cli2
         args: [--fix]
 {% if noncode and full %}
 
-  - repo: https://github.com/tcort/markdown-link-check
-    rev: v3.15.0
+  - {{ hook('tcort/markdown-link-check', checks) }}
     hooks:
       - id: markdown-link-check
         args: [--quiet, --retry]
 {% endif %}
 {% if full %}
 
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.34.0
+  - {{ hook('zizmorcore/zizmor-pre-commit', checks) }}
     hooks:
       - id: zizmor
 {% endif %}
 {% if scripts %}
 
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.12.0.1
+  - {{ hook('shellcheck-py/shellcheck-py', checks) }}
     hooks:
       - id: shellcheck
 
-  - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.15.0-1
+  - {{ hook('scop/pre-commit-shfmt', checks) }}
     hooks:
       - id: shfmt
 {% endif %}

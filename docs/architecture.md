@@ -23,7 +23,7 @@ flowchart LR
 |---|---|
 | `copier.yml` | The questions, the short names for conditions, and which files an update leaves alone |
 | `template/` | Everything that can end up in a project |
-| `includes/actions.jinja` | Versions and commits of workflow actions, in one place |
+| `includes/versions.jinja` | Versions and commits of workflow actions and hooks, in one place |
 | `includes/skills/` | The text of each skill. Both skill folders in a project are filled from here. |
 | `tests/test_render.py` | The right files, valid and clean, for all combinations |
 | `tests/test_update.py` | Updates keep own work and merge the rest |

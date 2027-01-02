@@ -3,7 +3,8 @@
 What was assumed while designing this template. When one turns out to be wrong, change its status and update
 the design or add a decision record.
 
-**Status:** *confirmed* by the owner, *checked* against official documentation, or *open*.
+**Status:** *confirmed* by the owner, *checked* against official documentation, *tested* in this repository, or
+*open*.
 
 ## Decided by the owner
 
@@ -31,7 +32,7 @@ the design or add a decision record.
 
 | # | Assumption | Why | If wrong | Status |
 |---|---|---|---|---|
-| A7 | The template can change from GPL-3.0 to MIT | The owner is the only contributor so far | Keep GPL-3.0 and state what it means for generated projects | open |
+| A7 | The template can change from GPL-3.0 to MIT | The owner is the only contributor so far | Keep GPL-3.0 and state what it means for generated projects | confirmed |
 | A8 | Generated projects default to MIT and light checks | Smallest starting point | Change the defaults in `copier.yml` | open |
 | A9 | `just` replaces `make` | `make` is not installed on the development machine; `just` works on Windows and Linux | Swap the command runner; command names stay the same | open |
 | A10 | Python 3.14 rather than 3.15 | 3.15 came out in October 2026, and some packages may lag behind | Raise the version | open |
@@ -50,4 +51,6 @@ Checked on 2026-12-30. These change quickly, so check them again before each tem
 | A16 | Codex, Gemini CLI and Antigravity read skills from `.agents/skills/`; Claude Code reads `.claude/skills/` | Remove one of the two copies | checked: [Codex](https://learn.chatgpt.com/docs/build-skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [Antigravity](https://antigravity.google/docs/skills/), [Claude Code](https://code.claude.com/docs/en/skills) |
 | A17 | A repository cannot pre-approve commands for Gemini CLI or Antigravity | Add the files once they are supported | Gemini CLI [checked](https://geminicli.com/docs/reference/policy-engine/) for policy files; Antigravity open, because its documentation names no such file |
 | A18 | Codex reads approved commands from `.codex/rules/` in trusted projects; the feature is experimental | Remove the file | [checked](https://learn.chatgpt.com/codex/agent-configuration/rules) |
-| A19 | Calendar tags such as `2027.1.0` work with `copier update` | Switch to another numbering | open: follows from [Copier's use of PEP 440](https://copier.readthedocs.io/en/stable/updating/), to be tested during the build |
+| A19 | Calendar tags such as `2027.1.0` work with `copier update` | Switch to another numbering | tested in `tests/test_update.py` |
+| A20 | Copier leaves a deleted starter file away when `_exclude` skips it during updates | Deleted files come back | tested in `tests/test_update.py` |
+| A21 | uv 0.9 or newer is needed, because older versions only offer a test version of Python 3.14 | Lower `required-version` in the Python project | tested: uv 0.8.22 only lists 3.14.0rc3 |

@@ -18,7 +18,7 @@ setup:
 {% elif compose %}
     docker compose pull
 {% elif scripts %}
-    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Setup
+    {{ '{{powershell}}' }} -File tools/Invoke-Check.ps1 Setup
 {% endif %}
     uvx pre-commit install
 
@@ -30,7 +30,7 @@ fix:
 {% elif typescript %}
     pnpm exec biome check --write .
 {% elif scripts %}
-    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Fix
+    {{ '{{powershell}}' }} -File tools/Invoke-Check.ps1 Fix
 {% endif %}
     uv run --no-project .agents/sync_skills.py
 
@@ -86,7 +86,7 @@ check: lint analyze test secrets
 
 [private]
 test-powershell:
-    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Test
+    {{ '{{powershell}}' }} -File tools/Invoke-Check.ps1 Test
 
 [private]
 test-bash:
@@ -94,7 +94,7 @@ test-bash:
 
 [private]
 analyze:
-    {% raw %}{{powershell}}{% endraw %} -File tools/Invoke-Check.ps1 Lint
+    {{ '{{powershell}}' }} -File tools/Invoke-Check.ps1 Lint
 {% endif %}
 
 [private]
