@@ -1,0 +1,45 @@
+# Operations
+
+## Start and stop
+
+| Command | Result |
+|---|---|
+| `just up` | Start the services and wait until they are healthy |
+| `just down` | Stop the services. Named volumes stay. |
+| `just logs` | Show the last 100 lines of every service |
+
+`docker compose down --volumes` also deletes the data. Make a backup first.
+
+## Update
+
+1. Read the release notes of the new version.
+2. Make a backup.
+3. Change the image version{{ ' and its digest' if full else '' }} in `compose.yaml`.
+4. Run `just check` and `just test`, then `just up`.
+5. If something is wrong, put the old version back and run `just up` again. Restore the backup when the new
+   version already changed the data.
+
+## Back up
+
+This saves the volume `web-data` in the folder `backups/`. Stop the services first, so files do not change
+while they are copied.
+
+```shell
+just down
+docker run --rm -v {{ project_slug }}_web-data:/data:ro -v "${PWD}/backups:/backup" alpine:3 tar -czf /backup/web-data.tar.gz -C /data .
+just up
+```
+
+Keep a copy on another computer. A backup on the same disk does not help when that disk fails.
+
+## Restore
+
+This replaces what is in the volume now.
+
+```shell
+just down
+docker run --rm -v {{ project_slug }}_web-data:/data -v "${PWD}/backups:/backup:ro" alpine:3 sh -c "find /data -mindepth 1 -delete && tar -xzf /backup/web-data.tar.gz -C /data"
+just up
+```
+
+Try a restore once before you need it.

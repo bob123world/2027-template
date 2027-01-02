@@ -1,0 +1,53 @@
+[project]
+name = "{{ project_slug }}"
+version = "0.1.0"
+description = {{ description | tojson }}
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = ["typer>=0.33"]
+
+[project.scripts]
+{{ project_slug }} = "{{ package_name }}.cli:app"
+
+[dependency-groups]
+dev = [
+{% if full %}
+  "pyright>=1.1.414",
+{% endif %}
+  "pytest>=9.2",
+  "ruff>=0.17",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv]
+required-version = ">={{ '0.14' if full else '0.9' }}"
+
+[tool.uv.build-backend]
+module-name = "{{ package_name }}"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+{% if full %}
+# S adds the security rules.
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"] # tests use assert
+{% else %}
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
+{% endif %}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+{% if full %}
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "standard"
+{% endif %}

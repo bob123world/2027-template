@@ -1,0 +1,147 @@
+# Questions and settings of the template. Docs: https://copier.readthedocs.io/en/stable/configuring/
+_min_copier_version: "9.19.2"
+_subdirectory: template
+_envops:
+  trim_blocks: true
+  lstrip_blocks: true
+  keep_trailing_newline: true
+
+# These belong to the project after the start. An update leaves them out completely, so your own text stays
+# and a file you deleted does not come back.
+_exclude:
+  - |
+    {% if _copier_operation == 'update' %}
+    /README.md
+    /docs/**
+    /notes/**
+    /data/**
+    /src/**
+    /tests/**
+    /scripts/**
+    /config/**
+    /compose.yaml
+    /.env.example
+    {% endif %}
+
+# Added when a project moves from light to full checks, and never touched after that.
+_skip_if_exists:
+  - /CHANGELOG.md
+
+_message_after_copy: |
+
+  Your project is ready in {{ _copier_conf.dst_path }}
+
+  Next steps, inside that folder:
+    1. git init -b main
+  {% if project_type == 'noncode' %}
+    2. uvx pre-commit install
+    3. git add .
+    4. uvx pre-commit run --all-files
+  {% else %}
+    2. just setup
+    3. git add .
+    4. just check
+  {% endif %}
+
+_message_after_update: |
+
+  Updated. Look at the changes with "git diff" and resolve any conflict markers before you commit.
+  {% if project_type == 'compose' and checks == 'full' %}
+  Full checks expect images pinned by digest. compose.yaml is yours, so check that yourself.
+  {% endif %}
+
+project_name:
+  type: str
+  help: What is the project called?
+  placeholder: Energy Report
+  validator: "{% if not project_name | trim %}Enter a name.{% endif %}"
+
+project_slug:
+  type: str
+  help: Short name for the folder, repository and package
+  default: "{{ project_name | lower | regex_replace('[^a-z0-9]+', '-') | regex_replace('^-+|-+$', '') }}"
+  validator: >-
+    {% if not (project_slug | regex_search('^[a-z0-9]+(-[a-z0-9]+)*$')) %}
+    Use lowercase letters, digits and single hyphens, such as energy-report.
+    {% endif %}
+
+description:
+  type: str
+  help: What does it do, in one line? (may stay empty)
+  default: ""
+
+project_type:
+  type: str
+  help: What kind of project is it?
+  default: python
+  choices:
+    "Code: Python": python
+    "Code: TypeScript": typescript
+    "Infrastructure: Docker Compose services": compose
+    "Infrastructure: PowerShell and Bash scripts": scripts
+    "Non-code: plan, notes and data": noncode
+
+# Short names for use in conditions. They keep file names under the path limit in Windows.
+python:
+  type: bool
+  when: false
+  default: "{{ project_type == 'python' }}"
+typescript:
+  type: bool
+  when: false
+  default: "{{ project_type == 'typescript' }}"
+compose:
+  type: bool
+  when: false
+  default: "{{ project_type == 'compose' }}"
+scripts:
+  type: bool
+  when: false
+  default: "{{ project_type == 'scripts' }}"
+noncode:
+  type: bool
+  when: false
+  default: "{{ project_type == 'noncode' }}"
+
+package_name:
+  type: str
+  help: Name of the Python package, as used in imports
+  when: "{{ project_type == 'python' }}"
+  default: "{{ 'app_' if project_slug[:1].isdigit() else '' }}{{ project_slug | replace('-', '_') }}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) or package_name in [
+      'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else',
+      'except', 'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not',
+      'or', 'pass', 'raise', 'return', 'try', 'while', 'with', 'yield', 'test', 'tests', 'typer'] %}
+    Use lowercase letters, digits and underscores, start with a letter, and avoid names Python already uses.
+    {% endif %}
+
+checks:
+  type: str
+  help: How strict should the checks be?
+  default: light
+  choices:
+    "Light: formatting, linting, tests, secret scan on GitHub": light
+    "Full: also type checks, security scans, pinned workflows, changelog": full
+
+full:
+  type: bool
+  when: false
+  default: "{{ checks == 'full' }}"
+
+license:
+  type: str
+  help: Which licence?
+  default: mit
+  choices:
+    "MIT": mit
+    "Apache 2.0": apache-2.0
+    "GPL 3.0": gpl-3.0
+    "Private: all rights reserved": private
+
+# Copier fills this in from "defaults: user_name" in your own Copier settings file.
+user_name:
+  type: str
+  help: Author or owner, for the licence
+  default: ""
+  validator: "{% if not user_name | trim %}Enter a name.{% endif %}"

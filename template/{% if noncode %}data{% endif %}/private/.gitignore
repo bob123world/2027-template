@@ -1,0 +1,3 @@
+# Nothing in this folder goes into Git, except this file.
+*
+!.gitignore

@@ -1,0 +1,15 @@
+---
+name: update-architecture
+description: Bring docs/architecture.md and its Mermaid diagrams in line with the project. Use after adding, removing or reconnecting parts, or when asked to check or draw the architecture.
+---
+
+# Update the architecture document
+
+1. Read `docs/architecture.md`, then the files it describes. The files are the truth, not the document.
+2. List what differs: parts that were added, removed or renamed, and connections that changed.
+3. Update the overview diagram, the table of parts and the example flow. Describe only what exists now.
+   Plans belong in `docs/plan.md`.
+4. Keep each diagram under about 15 boxes. Split it when it grows. Put labels with special characters
+   between double quotes.
+5. Keep diagrams as Mermaid inside the Markdown file. Do not add image files.
+6. If nothing differs, say so and change nothing.

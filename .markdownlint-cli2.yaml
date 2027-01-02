@@ -1,0 +1,9 @@
+# Rules: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+config:
+  default: true
+  MD013: false # line length
+  MD024: # the same heading may return under a different parent
+    siblings_only: true
+  MD060: false # spaces in tables
+ignores:
+  - CLAUDE.md # only imports AGENTS.md

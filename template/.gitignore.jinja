@@ -1,0 +1,36 @@
+# Secrets and settings of this computer
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Systems and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+{% if python %}
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.coverage
+.pytest_cache/
+.ruff_cache/
+dist/
+{% elif typescript %}
+
+# Node
+node_modules/
+coverage/
+dist/
+*.log
+{% elif compose or scripts %}
+
+# Backups
+backups/
+{% endif %}

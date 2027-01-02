@@ -1,0 +1,3 @@
+# LF everywhere, so Copier also generates LF files on Windows
+* text=auto eol=lf
+*.png binary

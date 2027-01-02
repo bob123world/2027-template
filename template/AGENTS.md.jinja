@@ -1,0 +1,130 @@
+# Agent instructions
+
+Rules for every AI agent and person working on {{ project_name }}. `CLAUDE.md` and
+`.gemini/settings.json` point to this file, so change rules only here.
+
+## Project
+
+{% if description %}
+{{ description }}
+
+{% endif %}
+{% if python %}
+A Python command-line project, managed with uv.
+{% elif typescript %}
+A TypeScript command-line project. Node runs the TypeScript files directly, so there is no build step.
+{% elif compose %}
+Self-hosted services, run with Docker Compose.
+{% elif scripts %}
+PowerShell and Bash scripts that automate work on a computer or server.
+{% else %}
+A project without an application: a plan, notes, data and decisions.
+{% endif %}
+
+## Commands
+
+| Command | Use |
+|---|---|
+{% if noncode %}
+| `uvx pre-commit run --all-files` | Check all files. Some hooks repair files, so run it again after changes. |
+{% else %}
+| `just setup` | Install what the project needs, once per computer |
+| `just fix` | Format, and repair what can be repaired automatically |
+| `just test` | {{ 'Start the services as a separate copy, wait until they are healthy, stop them' if compose else 'Run the tests' }} |
+| `just check` | Everything that must pass before a change is done |
+{% if compose %}
+| `just up`, `just down` | Start or stop the services |
+| `just logs` | Show what the services report |
+{% endif %}
+{% endif %}
+
+## Layout
+
+| Path | Contents |
+|---|---|
+{% if python %}
+| `src/{{ package_name }}/` | The code. `cli.py` holds the commands. |
+| `tests/` | Tests, one file per module |
+{% elif typescript %}
+| `src/` | The code. `cli.ts` is the command, other files hold the logic. |
+| `tests/` | Tests, one file per module |
+{% elif compose %}
+| `compose.yaml` | All services |
+| `config/` | Configuration files that services read |
+| `.env` | Settings and secrets for this computer, never in Git. `.env.example` lists them. |
+{% elif scripts %}
+| `scripts/` | The scripts |
+| `tests/` | One test file per script |
+| `tools/` | The commands behind `just` |
+{% else %}
+| `notes/` | Notes, one subject per file |
+| `data/` | Data that may be shared, with its source |
+| `data/private/` | Personal or confidential data. Git ignores it. |
+{% endif %}
+| `docs/` | Plan, architecture, decisions and assumptions |
+
+## Conventions
+
+{% if python %}
+- Python 3.14 with type hints everywhere. Use modern syntax, such as `str | None`.
+- Keep commands in `cli.py` thin. Put logic in functions that are easy to test.
+- Every change in behaviour needs a test. Tests do not use the network.
+- Add packages with `uv add`, and commit `uv.lock`.
+{% elif typescript %}
+- Strict TypeScript. Do not use `any` or switch off a compiler option.
+- Only use syntax Node can strip, so no `enum` or `namespace`. Import with the `.ts` extension.
+- Every change in behaviour needs a test. Tests do not use the network.
+- Add packages with `pnpm add`, and commit `pnpm-lock.yaml`.
+{% elif compose %}
+- Give every service an exact image version{{ ' and digest' if full else '' }}, a health check and a restart policy.
+- Publish ports on `127.0.0.1` unless other computers need them.
+- Keep data in named volumes, and describe its backup in `docs/operations.md`.
+- Add every new setting to `.env.example`, with a harmless example value.
+{% elif scripts %}
+- Every script that changes something has a dry run: `-WhatIf` in PowerShell, `--dry-run` in Bash.
+- PowerShell scripts must work in Windows PowerShell 5.1 and PowerShell 7.
+- Bash scripts start with `set -euo pipefail` and quote every variable.
+- Every script has a help text and a test. Tests only touch temporary folders.
+{% else %}
+- Write down where each number or file came from, with the date.
+- Keep original data unchanged. Put corrected or calculated data in a new file.
+- Mark the difference between a fact, an estimate and an opinion.
+{% endif %}
+- Commit messages follow Conventional Commits, such as `fix: handle empty input`.
+- Prefer small changes, and leave unrelated files alone.
+
+## Documents
+
+Keep these true. Update them in the same change, and only when something in this table happens.
+
+| When | Update |
+|---|---|
+| A step is finished, added or dropped | `docs/plan.md` |
+| Parts or their connections change | `docs/architecture.md` |
+| A choice is made that is costly to change | a new file in `docs/decisions/` |
+| Something is assumed, proven or disproven | `docs/assumptions.md` |
+{% if compose %}
+| Starting, updating, backing up or restoring changes | `docs/operations.md` |
+{% endif %}
+{% if full %}
+| A user of the project would notice the change | `CHANGELOG.md` |
+{% endif %}
+
+Draw diagrams in Mermaid, inside the Markdown file.
+
+## Safety
+
+- Never commit passwords, keys, tokens or personal data. Never show their values in output.
+- The secret scan only runs on GitHub, after a push. So check the changes for secrets before each commit.
+  {{ 'Run it by hand with `uvx pre-commit run --all-files --hook-stage manual gitleaks`' if noncode else 'Run it by hand with `just secrets`' }}, unless the antivirus blocks it.
+- Ask before you delete data, publish something, or push to a remote repository.
+- Never switch off or loosen a check to make it pass.
+
+## Skills
+
+Reusable instructions are in `.agents/skills/`. Claude Code reads the copy in `.claude/skills/`. Edit only
+the first folder, then run `uv run --no-project .agents/sync_skills.py`{{ '' if noncode else ' or `just fix`' }}.
+
+## Project-specific rules
+
+<!-- Add your own rules below this line. They stay when you run "copier update". -->

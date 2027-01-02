@@ -1,3 +1,7 @@
+# Template: generated projects to look at, and remembered results
+/tmp/
+/.project-checks/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
