@@ -34,7 +34,7 @@ uvx copier copy gh:bob123world/2027-template my-project
 | Python | A small command with a test, using uv, Ruff and pytest | |
 | TypeScript | A small command with a test, using pnpm, Biome and Vitest | Node 24 or newer, pnpm |
 | Docker Compose | An example service with health check, backup and restore steps | Docker |
-| Scripts | A PowerShell and a Bash example with a dry run and tests | Node, for the Bash tests |
+| Scripts | A PowerShell and a Bash example with a dry run and tests | Node for the Bash tests; on Linux also PowerShell 7.4.6 or newer |
 | Non-code | Folders for notes, data and private data | |
 
 | Checks | Contents |

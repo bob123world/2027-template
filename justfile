@@ -19,9 +19,9 @@ fix:
 test:
     uv run pytest -n 4 -m "not project"
 
-# Run the own checks of every generated project. Installs their tools, so this is slow.
+# Run the own checks of every generated project, one at a time to keep the computer usable. Takes several minutes.
 test-projects:
-    uv run pytest -n 4 -m project
+    uv run pytest -m project
 
 # Everything that must pass before a change is done
 check: lint test

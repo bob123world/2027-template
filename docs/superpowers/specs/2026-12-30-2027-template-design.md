@@ -123,8 +123,8 @@ workflow actions pinned to exact commits, Dependabot and a changelog.
 | Non-code | `notes/`, `data/`, and `data/private/`, which Git ignores | Markdown lint | link check |
 
 - Every type gets a Markdown lint, and Gitleaks for secret scanning. Gitleaks runs on GitHub, see
-  [decision 0005](../../decisions/0005-no-checks-that-antivirus-programs-block.md). Every full project gets zizmor, which
-  checks the workflow files.
+  [decision 0005](../../decisions/0005-no-checks-that-antivirus-programs-block.md).
+- Every full project gets zizmor, which checks the workflow files.
 - **Exception to the light/full split:** TypeScript runs the compiler in light too. Its test runner does not
   check types, so without this, type errors would go unnoticed.
 - Non-code projects have no build tooling. Their checks run through pre-commit only.

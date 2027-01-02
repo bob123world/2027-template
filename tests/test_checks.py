@@ -48,8 +48,10 @@ def run(project: Path, *command: str) -> None:
 
 
 def docker_is_running() -> bool:
-    docker = shutil.which("docker")
-    return bool(docker) and subprocess.run([docker, "info"], capture_output=True).returncode == 0
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+    except FileNotFoundError:
+        return False
 
 
 def check_with_just(project: Path, project_type: str) -> None:
