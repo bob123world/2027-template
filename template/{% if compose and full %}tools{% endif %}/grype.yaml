@@ -1,0 +1,8 @@
+# Known problems that the image scan leaves out. Each one needs a reason. Remove it once the image is fixed.
+ignore:
+  - vulnerability: CVE-2026-4738
+    package:
+      name: zlib
+    reason: >-
+      The newest Caddy image (2.11.9, checked on 2027-01-02) does not have the fixed zlib yet. Caddy does not use
+      zlib. Only curl and the package manager inside the image do.

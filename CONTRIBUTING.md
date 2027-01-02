@@ -30,7 +30,8 @@ just check
 Copier uses Git tags to find the newest version. Until there is a tag, it uses the latest commit.
 
 1. Update the versions: tools in `template/`, hooks and actions in `includes/versions.jinja`,
-   `.pre-commit-config.yaml` and `.github/workflows/ci.yml`, and the image digests.
+   `.pre-commit-config.yaml` and `.github/workflows/ci.yml`, and the image digests. Remove exceptions from
+   `grype.yaml` that the new images no longer need.
 2. Check the tool assumptions in `docs/assumptions.md` again. Agent tools change quickly.
 3. Run `just check` and `just test-projects`.
 4. Move the changes in `CHANGELOG.md` under the new version.

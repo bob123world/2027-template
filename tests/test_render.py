@@ -73,7 +73,7 @@ BY_TYPE = {
     },
     "noncode": {"data/README.md", "data/private/.gitignore", "notes/README.md"},
 }
-FULL_BY_TYPE = {"compose": {"tools/scan_images.py"}}
+FULL_BY_TYPE = {"compose": {"tools/grype.yaml", "tools/scan_images.py"}}
 
 
 def read(path: Path) -> str:
@@ -139,6 +139,18 @@ def test_recipes_avoid_programs_made_by_uv(project):
         return
     for started in re.findall(r"uv run (\S+)", read(project.path / "justfile")):
         assert started in {"-m", "ruff", "--no-project"}, started
+
+
+def test_scan_exceptions_are_narrow(project):
+    """An exception hides one vulnerability in one package, and says why."""
+    if (project.project_type, project.checks) != ("compose", "full"):
+        return
+    config = yaml.safe_load(read(project.path / "tools/grype.yaml"))
+    assert set(config) == {"ignore"}
+    for rule in config["ignore"]:
+        assert set(rule) == {"vulnerability", "package", "reason"}
+        assert rule["vulnerability"] and rule["package"]["name"] and rule["reason"]
+    assert "grype.yaml" in read(project.path / "tools/scan_images.py")
 
 
 def test_recipe_lines_are_indented(project):

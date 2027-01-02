@@ -60,3 +60,4 @@ Checked on 2026-12-30. These change quickly, so check them again before each tem
 | A25 | The PowerShell lint needs PowerShell 7.4.6 or newer on Linux and macOS | Pin an older PSScriptAnalyzer | tested: fails on 7.4.2, works on 7.5.0 |
 | A26 | The Bash and PowerShell tests of a scripts project work on Linux | Fix the examples | tested in Linux containers, not yet on GitHub |
 | A27 | The workflows in `.github/workflows/` run on GitHub | Fix the workflow | open: only checked with zizmor, never run |
+| A28 | CVE-2026-4738 in zlib does not affect the Caddy example, because Caddy does not use zlib. The image scan leaves it out | Remove the exception from `tools/grype.yaml` | tested on 2027-01-02: Caddy loads no libraries, only curl and the package manager need zlib |
