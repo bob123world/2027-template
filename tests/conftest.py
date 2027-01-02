@@ -21,8 +21,9 @@ def git(folder: Path, *args: str) -> str:
 
 
 def commit_all(folder: Path, message: str) -> None:
+    """Commit everything, also when nothing changed: not every project type gets a lock file."""
     git(folder, "add", "--all")
-    git(folder, "commit", "--no-verify", "--message", message)
+    git(folder, "commit", "--no-verify", "--allow-empty", "--message", message)
 
 
 def release(template: Path, version: str) -> None:

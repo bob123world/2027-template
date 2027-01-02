@@ -54,3 +54,6 @@ Checked on 2026-12-30. These change quickly, so check them again before each tem
 | A19 | Calendar tags such as `2027.1.0` work with `copier update` | Switch to another numbering | tested in `tests/test_update.py` |
 | A20 | Copier leaves a deleted starter file away when `_exclude` skips it during updates | Deleted files come back | tested in `tests/test_update.py` |
 | A21 | uv 0.9 or newer is needed, because older versions only offer a test version of Python 3.14 | Lower `required-version` in the Python project | tested: uv 0.8.22 only lists 3.14.0rc3 |
+| A22 | `uv audit` can replace pip-audit, although uv still calls it experimental. Full Python projects need uv 0.14 or newer for it | Go back to pip-audit, which does not work behind an antivirus program that inspects secure connections | tested with uv 0.14.0 |
+| A23 | Programs that pre-commit builds on the computer can be held by an antivirus program | Put the hooks back, see [decision 0005](decisions/0005-no-checks-that-antivirus-programs-block.md) | tested on Windows with Norton |
+| A24 | The image scan needs the computer's trusted certificates when an antivirus program inspects secure connections | Remove that part of `tools/scan_images.py` | open |

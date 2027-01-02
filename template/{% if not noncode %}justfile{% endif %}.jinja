@@ -112,7 +112,7 @@ types:
 
 [private]
 audit:
-    uv run pip-audit --skip-editable
+    uv audit --locked --preview-features audit-command
 {% elif typescript %}
 
 [private]

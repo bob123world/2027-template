@@ -11,7 +11,8 @@
             Kind            = 'space'
         }
         PSUseConsistentWhitespace  = @{
-            Enable = $true
+            Enable                                  = $true
+            IgnoreAssignmentOperatorInsideHashTable = $true
         }
     }
 }

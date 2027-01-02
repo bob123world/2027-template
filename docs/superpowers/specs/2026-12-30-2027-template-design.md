@@ -111,18 +111,19 @@ my-project/
 
 ### Project types and checks
 
-"Light" covers formatting, linting, tests and secret scanning. "Full" adds type checks, security scans,
+"Light" covers formatting, linting, tests and a secret scan on GitHub. "Full" adds type checks, security scans,
 workflow actions pinned to exact commits, Dependabot and a changelog.
 
 | Type | Starter content | Light | Full adds |
 |---|---|---|---|
-| Python | Small Typer command with a test; uv; Python 3.14 | Ruff, pytest | pyright, pip-audit, Ruff security rules |
+| Python | Small Typer command with a test; uv; Python 3.14 | Ruff, pytest | pyright, uv audit, Ruff security rules |
 | TypeScript | Small command with a test; pnpm; Node 26 LTS, 24 also works | Biome, Vitest, TypeScript compiler | pnpm audit |
 | Docker Compose | One example service with health check, `.env.example`, backup and update notes | `docker compose config`, start-up test in CI | image vulnerability scan, images pinned by digest |
 | Scripts | One PowerShell and one Bash example, each with a dry-run option | PSScriptAnalyzer, Pester, ShellCheck, Bats | nothing beyond the shared items |
 | Non-code | `notes/`, `data/`, and `data/private/`, which Git ignores | Markdown lint | link check |
 
-- Every type gets Gitleaks for secret scanning and a Markdown lint. Every full project gets zizmor, which
+- Every type gets a Markdown lint, and Gitleaks for secret scanning. Gitleaks runs on GitHub, see
+  [decision 0005](../../decisions/0005-no-checks-that-antivirus-programs-block.md). Every full project gets zizmor, which
   checks the workflow files.
 - **Exception to the light/full split:** TypeScript runs the compiler in light too. Its test runner does not
   check types, so without this, type errors would go unnoticed.

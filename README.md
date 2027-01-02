@@ -14,7 +14,7 @@ flowchart LR
 
 ## Start a project
 
-Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.9 or
+Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.14 or
 newer, then [just](https://just.systems/):
 
 ```shell
@@ -39,7 +39,7 @@ uvx copier copy gh:bob123world/2027-template my-project
 
 | Checks | Contents |
 |---|---|
-| Light | Formatting, linting, tests and secret scanning |
+| Light | Formatting, linting, tests, and a secret scan on GitHub |
 | Full | Also type checks, security scans, workflow actions pinned to exact commits, update proposals from Dependabot, and a changelog |
 
 TypeScript projects check types in light too. You can switch later:

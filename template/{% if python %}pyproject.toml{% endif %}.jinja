@@ -12,7 +12,6 @@ dependencies = ["typer>=0.33"]
 [dependency-groups]
 dev = [
 {% if full %}
-  "pip-audit>=2.10",
   "pyright>=1.1.414",
 {% endif %}
   "pytest>=9.2",
@@ -24,7 +23,7 @@ requires = ["uv_build>=0.14,<0.15"]
 build-backend = "uv_build"
 
 [tool.uv]
-required-version = ">=0.9"
+required-version = ">={{ '0.14' if full else '0.9' }}"
 
 [tool.uv.build-backend]
 module-name = "{{ package_name }}"
