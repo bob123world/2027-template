@@ -37,7 +37,7 @@ fix:
 {% if python %}
 # Run the tests
 test:
-    uv run pytest
+    uv run -m pytest
 
 # Everything that must pass before a change is done
 check: lint {{ 'types audit ' if full else '' }}test
@@ -108,7 +108,7 @@ secrets:
 
 [private]
 types:
-    uv run pyright
+    uv run -m pyright
 
 [private]
 audit:

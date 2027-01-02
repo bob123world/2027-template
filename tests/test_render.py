@@ -133,6 +133,14 @@ def test_no_hooks_that_antivirus_programs_block(project):
     assert "just secrets" in workflow or "--hook-stage manual gitleaks" in workflow
 
 
+def test_recipes_avoid_programs_made_by_uv(project):
+    """Antivirus programs can hold pytest.exe and the like, which uv makes per project. Ruff is signed."""
+    if project.project_type == "noncode":
+        return
+    for started in re.findall(r"uv run (\S+)", read(project.path / "justfile")):
+        assert started in {"-m", "ruff", "--no-project"}, started
+
+
 def test_recipe_lines_are_indented(project):
     """Jinja can strip the spaces that a justfile needs."""
     if project.project_type == "noncode":

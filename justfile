@@ -17,18 +17,18 @@ fix:
 
 # Generate all combinations and test updates
 test:
-    uv run pytest -n 4 -m "not project"
+    uv run -m pytest -n 4 -m "not project"
 
 # Run the own checks of every generated project, one at a time to keep the computer usable. Takes several minutes.
 test-projects:
-    uv run pytest -m project
+    uv run -m pytest -m project
 
 # Everything that must pass before a change is done
 check: lint test
 
 # Generate one project in tmp/, for example: just try typescript full
 try type="python" checks="light":
-    uv run copier copy --vcs-ref HEAD --defaults --overwrite --data project_name=Try --data user_name=Me --data project_type={{type}} --data checks={{checks}} . tmp/{{type}}-{{checks}}
+    uv run -m copier copy --vcs-ref HEAD --defaults --overwrite --data project_name=Sample --data user_name=Me --data project_type={{type}} --data checks={{checks}} . tmp/{{type}}-{{checks}}
 
 [private]
 lint:
