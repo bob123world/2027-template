@@ -115,6 +115,8 @@ Draw diagrams in Mermaid, inside the Markdown file.
 ## Safety
 
 - Never commit passwords, keys, tokens or personal data. Never show their values in output.
+- The secret scan only runs on GitHub, after a push. So check the changes for secrets before each commit.
+  {{ 'Run it by hand with `uvx pre-commit run --all-files --hook-stage manual gitleaks`' if noncode else 'Run it by hand with `just secrets`' }}, unless the antivirus blocks it.
 - Ask before you delete data, publish something, or push to a remote repository.
 - Never switch off or loosen a check to make it pass.
 

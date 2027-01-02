@@ -121,7 +121,7 @@ checks:
   help: How strict should the checks be?
   default: light
   choices:
-    "Light: formatting, linting, tests, secret scanning": light
+    "Light: formatting, linting, tests, secret scan on GitHub": light
     "Full: also type checks, security scans, pinned workflows, changelog": full
 
 full:

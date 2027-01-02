@@ -40,14 +40,14 @@ test:
     uv run pytest
 
 # Everything that must pass before a change is done
-check: lint {{ 'types audit ' if full else '' }}test secrets
+check: lint {{ 'types audit ' if full else '' }}test
 {% elif typescript %}
 # Run the tests
 test:
     pnpm exec vitest run
 
 # Everything that must pass before a change is done
-check: lint types {{ 'audit ' if full else '' }}test secrets
+check: lint types {{ 'audit ' if full else '' }}test
 {% elif compose %}
 # Start the services as a separate copy on a free port, wait until they are healthy, then remove the copy
 test $WEB_PORT="0":
@@ -55,7 +55,7 @@ test $WEB_PORT="0":
     docker compose --project-name {{ project_slug }}-test down --volumes
 
 # Everything that must pass before a change is done
-check: lint config {{ 'scan ' if full else '' }}secrets
+check: lint config {{ 'scan' if full else '' }}
 
 # Start the services and wait until they are healthy
 up:
@@ -82,7 +82,7 @@ test: test-powershell
 test: test-powershell test-bash
 
 # Everything that must pass before a change is done
-check: lint analyze test secrets
+check: lint analyze test
 
 [private]
 test-powershell:
@@ -101,9 +101,9 @@ analyze:
 lint:
     uvx pre-commit run --all-files
 
-[private]
+# Search the whole history for passwords and keys. GitHub does this at every push.
 secrets:
-    uvx pre-commit run --all-files --hook-stage manual gitleaks-history
+    uvx pre-commit run --all-files --hook-stage manual gitleaks
 {% if python and full %}
 
 [private]

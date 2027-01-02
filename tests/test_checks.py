@@ -81,8 +81,9 @@ def test_project_checks_pass(shared_template, tmp_path, project_type, checks):
     if project_type == "noncode":
         run(project, "uvx", "pre-commit", "install")
         run(project, *CHECK_ALL_FILES)
-        run(project, *CHECK_ALL_FILES, "--hook-stage", "manual", "gitleaks-history")
     else:
         check_with_just(project, project_type)
+    if sys.platform != "win32":  # antivirus programs can block the scanner, so it only runs on Linux
+        run(project, *CHECK_ALL_FILES, "--hook-stage", "manual", "gitleaks")
     passed.parent.mkdir(exist_ok=True)
     passed.write_text(version, encoding="utf-8")

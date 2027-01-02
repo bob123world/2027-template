@@ -120,6 +120,19 @@ def test_contents_are_clean(project):
         assert copies[0].startswith(f"---\nname: {skill}\ndescription: ")
 
 
+def test_no_hooks_that_antivirus_programs_block(project):
+    """Hooks that build new programs on the computer can hang there. See docs/decisions/0005."""
+    hooks = yaml.safe_load(read(project.path / ".pre-commit-config.yaml"))["repos"]
+    assert not [repo for repo in hooks if repo["repo"].endswith("/pre-commit-hooks")]
+    for repo in hooks:
+        for hook in repo["hooks"]:
+            assert hook.get("language") != "python", hook["id"]
+            if hook["id"] == "gitleaks":
+                assert hook["stages"] == ["manual"]
+    workflow = read(project.path / ".github/workflows/ci.yml")
+    assert "just secrets" in workflow or "--hook-stage manual gitleaks" in workflow
+
+
 def test_recipe_lines_are_indented(project):
     """Jinja can strip the spaces that a justfile needs."""
     if project.project_type == "noncode":

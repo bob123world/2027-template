@@ -44,11 +44,15 @@ jobs:
 {% endif %}
 {% if noncode %}
       - run: uvx pre-commit run --all-files
-      - run: uvx pre-commit run --all-files --hook-stage manual gitleaks-history
+      - run: uvx pre-commit run --all-files --hook-stage manual gitleaks
 {% else %}
       - run: uv tool install rust-just==1.60.0
       - run: just setup
       - run: just check
+      - run: just secrets
+{% if scripts %}
+        if: runner.os == 'Linux'
+{% endif %}
 {% if compose %}
       - run: just test
 {% endif %}
